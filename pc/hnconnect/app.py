@@ -5,6 +5,7 @@ from pathlib import Path, PurePosixPath
 import socket
 import sys
 import tempfile
+import threading
 import time
 
 from PySide6.QtCore import (Qt, QObject, Signal, Slot, QThread, QTimer, QSettings,
@@ -38,8 +39,11 @@ class Worker(QObject):
         super().__init__()
         self.client = Client()
         self._last_progress = 0.
+        self.cancel_event = threading.Event()
 
     def report(self, done, total, speed):
+        if self.cancel_event.is_set():
+            raise InterruptedError('Transfert annulé')
         now = time.monotonic()
         if now - self._last_progress >= .07 or done == total:
             self.progress.emit(done, total, speed)
@@ -49,6 +53,7 @@ class Worker(QObject):
     def run(self, job):
         try:
             kind, args = job
+            self.cancel_event.clear()
             if kind == 'connect':
                 self.client.connect(*args)
                 result = self.client.version
@@ -333,7 +338,7 @@ class GlassWindow(QWidget):
         return frame, layout
 
     def native_glass(self):
-        self.glass_label.setText(enable_backdrop(self))
+        self.glass_label.setText('Rendu hors écran' if QApplication.platformName() in ('offscreen', 'minimal') else enable_backdrop(self))
         self.animation = QPropertyAnimation(self, b'windowOpacity', self)
         self.animation.setDuration(300)
         self.animation.setStartValue(.1)
@@ -480,6 +485,7 @@ class GlassWindow(QWidget):
             self.submit('delete', *(str(PurePosixPath(self.remote) / e.name) for e in entries))
 
     def cancel_transfer(self):
+        self.worker.cancel_event.set()
         self.worker.client.abort()
         self.transfer_label.setText('Annulation du transfert…')
 

@@ -26,6 +26,13 @@ if sys.platform == 'darwin':
     product = ROOT/'dist'/f'{name}.app'
     # One-file .app has no framework symlinks. Ad-hoc signing preserves integrity;
     # distribution notarization requires the publisher's Apple credentials.
+    # Remove only Finder artwork metadata from this newly built bundle before signing.
+    for path in [product, *product.rglob('*')]:
+        for attribute in ('com.apple.FinderInfo', 'com.apple.ResourceFork'):
+            try:
+                os.removexattr(path, attribute)
+            except OSError:
+                pass
     subprocess.run(['codesign', '--force', '--deep', '--sign', '-', str(product)], check=True)
 else:
     product = ROOT/'dist'/(name + ('.exe' if os.name == 'nt' else ''))

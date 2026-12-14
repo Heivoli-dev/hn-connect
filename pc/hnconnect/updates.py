@@ -71,7 +71,9 @@ def _request(url: str):
         'User-Agent': f'HN-Connect/{__version__}', 'Accept': 'application/vnd.github+json',
     })
     response = urllib.request.urlopen(request, timeout=30)
-    if urllib.parse.urlsplit(response.url).scheme != 'https':
+    final = urllib.parse.urlsplit(response.url)
+    if final.scheme != 'https' or final.hostname not in ('api.github.com', 'github.com',
+            'release-assets.githubusercontent.com', 'objects.githubusercontent.com'):
         response.close()
         raise ValueError('Redirection de téléchargement non sécurisée')
     return response

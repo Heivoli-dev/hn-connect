@@ -51,3 +51,34 @@ class UpdateTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     extract(root/'a.zip', root/'out')
                 self.assertFalse((root/'out').exists())
+
+class InstallerTests(unittest.TestCase):
+    def test_apply_after_parent_exit_and_keep_backup(self):
+        import json
+        from hnconnect.updates import apply_plan
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            target, source = root/'HN Connect', root/'new'
+            target.write_bytes(b'old executable')
+            source.write_bytes(b'new executable')
+            plan = root/'plan.json'
+            plan.write_text(json.dumps({'pid':123,'target':str(target),'source':str(source)}))
+            with patch('hnconnect.updates._wait_parent') as wait, patch('hnconnect.updates.subprocess.Popen'):
+                self.assertEqual(apply_plan(plan), 0)
+            wait.assert_called_once_with(123)
+            self.assertEqual(target.read_bytes(), b'new executable')
+            self.assertEqual((root/'HN Connect.previous').read_bytes(), b'old executable')
+
+    def test_failed_replace_restores_previous_version(self):
+        import json
+        from hnconnect.updates import apply_plan
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            target, source = root/'HN Connect', root/'absent-payload'
+            target.write_bytes(b'working executable')
+            plan = root/'plan.json'
+            plan.write_text(json.dumps({'pid':123,'target':str(target),'source':str(source)}))
+            with patch('hnconnect.updates._wait_parent'):
+                self.assertEqual(apply_plan(plan), 1)
+            self.assertEqual(target.read_bytes(), b'working executable')
+            self.assertTrue(plan.with_suffix('.error.txt').exists())

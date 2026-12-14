@@ -161,7 +161,7 @@ static int install(int s,const char *size_text,const char *digest){
     if(errno||!*size_text||*end||size<256||size>16*1024*1024||strlen(digest)!=64){error(s,"Mise a jour invalide");return 0;}
     for(int i=0;i<64;i++)if(nib(digest[i])<0){error(s,"Empreinte invalide");return 0;}
     char target[CAP],stage[CAP],backup[CAP];
-    if(snprintf(target,CAP,"%s/apps/hn-connect/boot.dol",roots[0])>=CAP||
+    if(resolve("2f73642f617070732f686e2d636f6e6e6563742f626f6f742e646f6c",target,0)||
        snprintf(stage,CAP,"%s.next",target)>=CAP||snprintf(backup,CAP,"%s.bak",target)>=CAP){error(s,"Chemin trop long");return 0;}
     /* An interrupted previous install is recovered by the launcher before the server starts. */
     if(exists(stage)||exists(backup)){error(s,"Sauvegarde presente : valider ou restaurer sur Wii avec A ou B");return 0;}

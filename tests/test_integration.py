@@ -79,7 +79,7 @@ class ServerTests(unittest.TestCase):
             self.assertTrue(sock.recv(1024).startswith(b'ERR '))
 
     def test_path_confinement(self):
-        for path in ['/nand', '/sd/../', '/sd/../../etc', '/sd/foo:bar', '/usb/./x', '/sd/a\\b', '/sd/a\n']:
+        for path in ['/nand', '/sd/../', '/sd/../../etc', '/sd/foo:bar', '/usb/./x', '/sd/a\\b', '/sd/a\n', '/sd//']:
             with self.subTest(path=path), self.assertRaises(ProtocolError):
                 self.client.list(path)
         for path in ['/sd', '/usb/']:
@@ -143,6 +143,15 @@ class ServerTests(unittest.TestCase):
             self.client._header()
         self.assertFalse((directory/'boot.dol').exists())
         self.assertFalse((directory/'boot.dol.next').exists())
+
+    def test_update_symlink_refused(self):
+        (self.sd/'apps').symlink_to(self.root, target_is_directory=True)
+        (self.root/'hn-connect').mkdir()
+        dol = self.root/'new.dol'
+        dol.write_bytes(dol_bytes())
+        with self.assertRaises(ProtocolError):
+            self.client.install_wii(dol)
+        self.assertFalse((self.root/'hn-connect/boot.dol').exists())
 
     def test_running_app_protected(self):
         directory = self.sd/'apps/hn-connect'
