@@ -32,7 +32,7 @@ class ServerTests(unittest.TestCase):
         with socket.socket() as sock:
             sock.bind(('127.0.0.1', 0))
             self.port = sock.getsockname()[1]
-        self.server = subprocess.Popen([str(ROOT/'build/hn-simulator'), str(self.sd), str(self.usb), str(self.port), '123456'])
+        self.server = subprocess.Popen([os.environ.get('HN_SIMULATOR', str(ROOT/'build/hn-simulator')), str(self.sd), str(self.usb), str(self.port), '123456'])
         self.client = Client()
         for _ in range(100):
             try:

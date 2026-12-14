@@ -14,13 +14,15 @@
 static volatile int ready,stop;
 static char ip[16]="Reseau...";
 static int sd_available,usb_available;
+static char network_error[64]="Erreur reseau";
 static void reset(u32 irq,void *ctx){(void)irq;(void)ctx;stop=1;}
 static void power(void){stop=2;}
 static void *serve(void *unused){
     (void)unused;char mask[16],gw[16],address[16]={0};
-    if(if_config(address,mask,gw,TRUE,10)<0){ready=-1;return NULL;}
+    int result=if_config(address,mask,gw,TRUE,10);
+    if(result<0){snprintf(network_error,sizeof network_error,"Reseau : erreur %d",result);ready=-1;return NULL;}
     snprintf(ip,sizeof ip,"%s",address);ready=1;
-    hn_serve(35021,"sd:","usb:",NULL);ready=-1;return NULL;
+    hn_serve(35021,"sd:","usb:",NULL);ready=-2;return NULL;
 }
 static int exists(const char *path){struct stat st;return !stat(path,&st);}
 int main(void){
@@ -48,11 +50,12 @@ int main(void){
             }
         }else if(!launched){
             launched=1;
-            if(LWP_CreateThread(&thread,serve,NULL,NULL,128*1024,50)<0)ready=-1;
+            int result=LWP_CreateThread(&thread,serve,NULL,NULL,128*1024,50);
+            if(result<0){snprintf(network_error,sizeof network_error,"Thread : erreur %d",result);ready=-1;}
         }
         if(frame++%30==0){
             hn_pairing_code(code);
-            const char *status=backup_pending?"A: valider / B: restaurer":ready<0?"Erreur reseau - relancez":hn_status();
+            const char *status=backup_pending?"A: valider / B: restaurer":ready==-1?network_error:ready==0?"Connexion au reseau...":hn_status();
             hn_ui_draw(ip,code,hn_pairing_remaining(),status,sd_available,usb_available,
                        backup_pending?"A garder / B restaurer":"HOME Quitter");
             hn_ui_present();

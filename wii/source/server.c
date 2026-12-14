@@ -34,7 +34,17 @@ static const char *roots[2];
 static unsigned char transfer_buffer[CHUNK]; /* Single client: bounded memory. */
 static uint32_t pairing_seed;
 static time_t started;
-static volatile int state;
+static volatile int state=-2;
+static char server_error[64]="Erreur du serveur";
+static int fail_server(const char *step,int result){
+#ifdef GEKKO
+    int code=result;
+#else
+    int code=errno;
+    (void)result;
+#endif
+    snprintf(server_error,sizeof server_error,"%s : erreur %d",step,code);state=-1;return -1;
+}
 void hn_pairing_init(uint32_t seed){pairing_seed=seed;started=time(NULL);}
 int hn_pairing_remaining(void){return 300-(int)((time(NULL)-started)%300);}
 void hn_pairing_code(char code[7]){
@@ -42,7 +52,7 @@ void hn_pairing_code(char code[7]){
     x^=x>>16;x*=0x7feb352dU;x^=x>>15;x*=0x846ca68bU;x^=x>>16;
     snprintf(code,7,"%06u",(unsigned)(x%1000000));
 }
-const char *hn_status(void){switch(state){case 1:return "PC connecte";case 2:return "Transfert en cours";case 3:return "Mise a jour installee - relancez";case -1:return "Erreur du serveur";default:return "Pret a se connecter";}}
+const char *hn_status(void){switch(state){case 1:return "PC connecte";case 2:return "Transfert en cours";case 3:return "Mise a jour installee - relancez";case -2:return "Demarrage du serveur";case -1:return server_error;default:return "Pret a se connecter";}}
 static int tx(int s,const void *p,size_t n){
     while(n){int k=send(s,p,n,0);if(k<=0)return -1;p=(const char*)p+k;n-=(size_t)k;}return 0;
 }
@@ -210,16 +220,35 @@ static void session(int s,const char *fixed_code){
     if(state!=3)state=0;
 }
 int hn_serve(int port,const char *sd,const char *usb,const char *fixed_code){
-    roots[0]=sd;roots[1]=usb;int s=socket(AF_INET,SOCK_STREAM,0);if(s<0){state=-1;return -1;}
+    roots[0]=sd;roots[1]=usb;state=-2;
+    int s=socket(AF_INET,SOCK_STREAM,0);
+    if(s<0)return fail_server("Socket",s);
     struct sockaddr_in a;memset(&a,0,sizeof a);a.sin_family=AF_INET;a.sin_port=htons((unsigned short)port);a.sin_addr.s_addr=INADDR_ANY;
     int yes=1;setsockopt(s,SOL_SOCKET,SO_REUSEADDR,&yes,sizeof yes);
-    if(bind(s,(struct sockaddr*)&a,sizeof a)||listen(s,1)){closesocket(s);state=-1;return -1;}
+    int result=bind(s,(struct sockaddr*)&a,sizeof a);
+    if(result<0){fail_server("Bind",result);closesocket(s);return -1;}
+    result=listen(s,1);
+    if(result<0){fail_server("Listen",result);closesocket(s);return -1;}
+    state=0;
     for(;;){
-        int c=accept(s,NULL,NULL);if(c<0)break;
+        /* libogc net_accept rejects NULL address/length, unlike POSIX accept.
+           IOS also requires an aligned output buffer for its IPC transfer. */
+        struct sockaddr_in peer __attribute__((aligned(32)));
+        memset(&peer,0,sizeof peer);socklen_t peer_length=sizeof peer;
+        int c=accept(s,(struct sockaddr*)&peer,&peer_length);
+        if(c<0){
+#ifdef GEKKO
+            int code=-c;
+#else
+            int code=errno;
+#endif
+            if(code==EINTR||code==EAGAIN||code==EWOULDBLOCK)continue;
+            fail_server("Accept",c);break;
+        }
         struct timeval timeout={60,0};
         setsockopt(c,SOL_SOCKET,SO_RCVTIMEO,&timeout,sizeof timeout);
         setsockopt(c,SOL_SOCKET,SO_SNDTIMEO,&timeout,sizeof timeout);
         session(c,fixed_code);closesocket(c);
     }
-    closesocket(s);state=-1;return -1;
+    closesocket(s);return -1;
 }

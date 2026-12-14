@@ -1,9 +1,11 @@
-HN Connect — Heivoli Network
+HN Connect 0.1.1 — Heivoli Network
 
-Première version : transferts locaux PC ↔ Wii, code temporaire, accès SD/USB sans NAND, explorateur, glisser-déposer de fichiers, création/renommage/suppression de dossiers vides, progression et vitesse.
+Correction de la connexion refusée sur Wii : le serveur utilise désormais un tampon d'adresse et une longueur valides, obligatoires avec net_accept de libogc. La version 0.1.0 passait des pointeurs NULL, acceptés sur PC mais refusés par la bibliothèque Wii, ce qui fermait immédiatement le serveur.
 
-Mises à jour PC via GitHub Releases. Mises à jour Wii relayées par le PC connecté, avec vérification SHA-256, sauvegarde et restauration depuis la Wii.
+L'écran distingue maintenant la configuration réseau du démarrage du serveur et affiche l'étape et le code d'erreur en cas d'échec (Socket, Bind, Listen, Accept).
 
-Installer la version Wii dans `sd:/apps/hn-connect/`. La mise à jour Wii nécessite de quitter puis relancer HN Connect ; A valide la nouvelle version, B restaure la précédente.
+Des tests de non-régression exécutent les transferts contre un serveur simulant le contrat plus strict de net_accept sur Wii.
 
-Les exécutables ne disposent pas encore de signature éditeur Windows ni de notarisation Apple. La version Wii doit être vérifiée sur console réelle avant un usage régulier. Utiliser uniquement sur un réseau local de confiance : le protocole de transfert local n'est pas chiffré.
+Pour corriger une Wii restée en version 0.1.0, remplacer manuellement sd:/apps/hn-connect/boot.dol depuis le paquet Wii 0.1.1 : l'ancienne version ne peut pas recevoir de mise à jour tant que son serveur ne fonctionne pas.
+
+Windows et Wii restent prioritaires ; macOS est reporté. Le protocole local reste non chiffré et la version doit être vérifiée sur console réelle.
