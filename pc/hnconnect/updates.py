@@ -12,6 +12,7 @@ import platform
 import re
 import shutil
 import stat
+import ssl
 import subprocess
 import sys
 import tempfile
@@ -70,7 +71,9 @@ def _request(url: str):
     request = urllib.request.Request(url, headers={
         'User-Agent': f'HN-Connect/{__version__}', 'Accept': 'application/vnd.github+json',
     })
-    response = urllib.request.urlopen(request, timeout=30)
+    import certifi
+    context = ssl.create_default_context(cafile=certifi.where())
+    response = urllib.request.urlopen(request, timeout=30, context=context)
     final = urllib.parse.urlsplit(response.url)
     if final.scheme != 'https' or final.hostname not in ('api.github.com', 'github.com',
             'release-assets.githubusercontent.com', 'objects.githubusercontent.com'):

@@ -339,6 +339,8 @@ class GlassWindow(QWidget):
 
     def native_glass(self):
         self.glass_label.setText('Rendu hors écran' if QApplication.platformName() in ('offscreen', 'minimal') else enable_backdrop(self))
+        if QApplication.platformName() in ('offscreen', 'minimal'):
+            return
         self.animation = QPropertyAnimation(self, b'windowOpacity', self)
         self.animation.setDuration(300)
         self.animation.setStartValue(.1)

@@ -7,7 +7,7 @@ name = "hn-connect"
 version = "0.1.0"
 description = "HN Connect — Heivoli Network — transferts Wii sur le réseau local"
 requires-python = ">=3.11"
-dependencies = ["PySide6-Essentials==6.8.3", "pyobjc-framework-Cocoa>=10; sys_platform == 'darwin'"]
+dependencies = ["certifi>=2025.1", "PySide6-Essentials==6.8.3", "pyobjc-framework-Cocoa>=10; sys_platform == 'darwin'"]
 
 [project.scripts]
 hn-connect = "hnconnect.launcher:main"
