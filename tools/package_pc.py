@@ -14,7 +14,7 @@ from hnconnect import __version__
 
 name = 'HN Connect'
 command = [sys.executable, '-m', 'PyInstaller', '--noconfirm', '--clean', '--onefile',
-           '--windowed', '--name', name, '--paths', str(ROOT/'pc'),
+           '--windowed', '--name', name, '--icon', str(ROOT/'assets/logo.png'), '--paths', str(ROOT/'pc'),
            '--add-data', str(ROOT/'pc/hnconnect/assets') + os.pathsep + 'hnconnect/assets', '--exclude-module', 'PySide6.QtWebEngineCore',
            '--exclude-module', 'PySide6.QtPdf', '--distpath', str(ROOT/'dist'),
            '--workpath', str(ROOT/'build/pyinstaller'), '--specpath', str(ROOT/'build'),
@@ -26,13 +26,7 @@ if sys.platform == 'darwin':
     product = ROOT/'dist'/f'{name}.app'
     # One-file .app has no framework symlinks. Ad-hoc signing preserves integrity;
     # distribution notarization requires the publisher's Apple credentials.
-    # Remove only Finder artwork metadata from this newly built bundle before signing.
-    for path in [product, *product.rglob('*')]:
-        for attribute in ('com.apple.FinderInfo', 'com.apple.ResourceFork'):
-            try:
-                os.removexattr(path, attribute)
-            except OSError:
-                pass
+    subprocess.run(['xattr', '-cr', str(product)], check=True)
     subprocess.run(['codesign', '--force', '--deep', '--sign', '-', str(product)], check=True)
 else:
     product = ROOT/'dist'/(name + ('.exe' if os.name == 'nt' else ''))
