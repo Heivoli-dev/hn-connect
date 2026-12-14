@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+build/
+dist/
+*.py[cod]
+*.spec
+wii/*.elf
+wii/*.dol
+wii/source/ui_assets.h
+.DS_Store
