@@ -62,7 +62,7 @@ make wii
 
 Résultat : `wii/boot.dol`. Copier `boot.dol`, `wii/meta.xml` et `wii/data/icon.png` dans `sd:/apps/hn-connect/`.
 
-La CI utilise l'image officielle `devkitpro/devkitppc` et compile également Windows x64, Linux x64, macOS Apple Silicon et Intel.
+La CI utilise l'image officielle `devkitpro/devkitppc` et compile Windows x64 et Linux x64. macOS est reporté : sa compilation reste optionnelle via `include_macos` au lancement manuel du workflow.
 
 ### Serveur de simulation et tests
 
@@ -79,7 +79,7 @@ Le simulateur exécute le même serveur C que la Wii sur deux dossiers locaux. L
 1. Mettre la même version stable `X.Y.Z` dans `pc/hnconnect/__init__.py`, `pc/pyproject.toml`, `wii/source/version.h` et `wii/meta.xml`.
 2. Mettre à jour `docs/RELEASE_NOTES.md`, valider et pousser les changements.
 3. Pousser un tag `vX.Y.Z`, ou publier une Release de ce nom dans GitHub.
-4. Le workflow compile, teste puis joint les paquets et `SHA256SUMS`. La publication depuis un tag reste en brouillon jusqu'à la réussite de tous les builds. GitHub fournit le digest de chaque asset via son API.
+4. Le workflow compile Windows, Linux et Wii, teste puis joint les paquets et `SHA256SUMS`. macOS ne bloque pas la publication et peut être ajouté ultérieurement. La publication depuis un tag reste en brouillon jusqu'à la réussite de tous les builds. GitHub fournit le digest de chaque asset via son API.
 
 ## Architecture et limites
 

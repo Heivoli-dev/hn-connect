@@ -11,6 +11,11 @@ on:
         required: false
         type: string
         default: ""
+      include_macos:
+        description: "Compiler également macOS (optionnel)"
+        required: false
+        type: boolean
+        default: false
   release:
     types: [published]
 permissions:
@@ -57,7 +62,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, ubuntu-22.04, macos-26, macos-26-intel]
+        os: ${{ fromJSON(inputs.include_macos && '["windows-latest","ubuntu-22.04","macos-26","macos-26-intel"]' || '["windows-latest","ubuntu-22.04"]') }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -91,8 +96,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.version || github.event.release.tag_name || github.ref_name }}
+          INCLUDE_MACOS: ${{ inputs.include_macos && '1' || '0' }}
         run: |
-          python tools/check_release.py "$TAG" release
+          python tools/check_release.py "$TAG" release "$INCLUDE_MACOS"
           cd release
           sha256sum hn-connect-* > SHA256SUMS
           cd ..
