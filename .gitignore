@@ -1,8 +1,9 @@
 .venv/
 __pycache__/
+*.py[cod]
 build/
 dist/
-*.py[cod]
+*.egg-info/
 *.spec
 wii/*.elf
 wii/*.dol

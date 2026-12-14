@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<app version="1"><name>HN Connect</name><coder>Heivoli Network</coder><version>0.1.0</version><short_description>Transferts locaux SD et USB</short_description><long_description>Connectez le client HN Connect avec l'adresse IP et le code affiches. Aucun acces NAND. HOME pour quitter.</long_description><ahb_access/></app>
