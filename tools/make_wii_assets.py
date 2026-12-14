@@ -29,13 +29,14 @@ box = ImageChops.difference(logo, Image.new('RGB', logo.size, 'white')).getbbox(
 logo = logo.crop(box)
 logo.thumbnail((72, 58), Image.Resampling.LANCZOS)
 background.paste(logo, (65, 50))
-# Pillow's embedded default font is Aileron (OFL), rasterized here for the Wii.
-font = ImageFont.load_default(size=19)
+# Rasterize Pillow's embedded default font; no system font dependency.
+font = ImageFont.load_default_imagefont() if hasattr(ImageFont, 'load_default_imagefont') else ImageFont.load_default()
 glyphs = []
 for code in range(32, 127):
-    glyph = Image.new('L', (16, 24))
+    glyph = Image.new('L', (8, 12))
     g = ImageDraw.Draw(glyph)
     g.text((0, 0), chr(code), font=font, fill=255)
+    glyph = glyph.resize((16, 24), Image.Resampling.NEAREST)
     glyphs.extend(glyph.tobytes())
 
 def array(name, data, kind):

@@ -10,7 +10,7 @@ static void *frames[2];static int current;static GXRModeObj *mode;
 static uint16_t canvas[640*480];
 static uint16_t color(int r,int g,int b){return (uint16_t)(((r>>3)<<11)|((g>>2)<<5)|(b>>3));}
 static void text(int x,int y,const char *s,int scale,int r,int g,int b){
-    for(;*s;s++,x+=11*scale){unsigned char c=(unsigned char)*s;if(c<32||c>126)c='?';
+    for(;*s;s++,x+=12*scale){unsigned char c=(unsigned char)*s;if(c<32||c>126)c='?';
         for(int gy=0;gy<24;gy++)for(int gx=0;gx<16;gx++){
             int a=hn_font[(c-32)*384+gy*16+gx];if(!a)continue;
             for(int dy=0;dy<scale;dy++)for(int dx=0;dx<scale;dx++){
@@ -38,7 +38,7 @@ void hn_ui_draw(const char *ip,const char *code,int seconds,const char *status,i
     text(96,356,sd?"SD disponible":"SD absente",1,32,89,129);
     text(348,356,usb?"USB disponible":"USB absent",1,32,89,129);
     text(193,411,footer,1,17,70,120);
-    text(47,453,"v" HN_VERSION " | SD/USB uniquement | Aucun acces NAND",1,74,114,144);
+    text(47,453,"v" HN_VERSION " | SD + USB | Sans NAND",1,74,114,144);
 }
 void hn_ui_present(void){
     current^=1;uint32_t *fb=frames[current];int width=mode->fbWidth,height=mode->xfbHeight;

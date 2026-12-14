@@ -19,7 +19,9 @@ command = [sys.executable, '-m', 'PyInstaller', '--noconfirm', '--clean', '--one
            '--exclude-module', 'PySide6.QtPdf', '--distpath', str(ROOT/'dist'),
            '--workpath', str(ROOT/'build/pyinstaller'), '--specpath', str(ROOT/'build'),
            '--osx-bundle-identifier', 'network.heivoli.hnconnect', str(ROOT/'pc/run.py')]
-subprocess.run(command, cwd=ROOT, check=True)
+env = os.environ.copy()
+env['PYINSTALLER_CONFIG_DIR'] = str(ROOT/'build/pyinstaller-cache')
+subprocess.run(command, cwd=ROOT, check=True, env=env)
 if sys.platform == 'darwin':
     product = ROOT/'dist'/f'{name}.app'
     # One-file .app has no framework symlinks. Ad-hoc signing preserves integrity;
