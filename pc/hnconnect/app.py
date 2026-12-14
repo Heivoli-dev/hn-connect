@@ -59,6 +59,8 @@ class Worker(QObject):
                 result = self.client.version
             elif kind == 'list':
                 result = self.client.list(*args)
+            elif kind == 'heartbeat':
+                result = self.client.heartbeat()
             elif kind == 'upload':
                 remote, files = args
                 for file in files:
@@ -148,6 +150,8 @@ class GlassWindow(QWidget):
         self.entries: list[Entry] = []
         self.connected = False
         self.busy = False
+        self.list_ready = False
+        self.current_job = None
         self.release = None
         self.wii_version = ''
         self.last_check = 0.
@@ -168,6 +172,9 @@ class GlassWindow(QWidget):
         self.update_timer = QTimer(self)
         self.update_timer.timeout.connect(lambda: self.check_updates(True))
         self.update_timer.start(60 * 60 * 1000)
+        self.heartbeat_timer = QTimer(self)
+        self.heartbeat_timer.timeout.connect(self.check_connection)
+        self.heartbeat_timer.start(15000)
         self.set_controls()
 
     def _build(self):
@@ -396,12 +403,20 @@ class GlassWindow(QWidget):
         self.pc_update.setEnabled(not self.busy and newer_pc)
         self.wii_update.setEnabled(active and newer_wii)
         self.connect_button.setText('Déconnecter' if self.connected else 'Se connecter')
-        self.status.setText('●  Wii connectée' if self.connected else '○  Hors connexion')
+        self.status.setText(('●  Wii connectée' if self.list_ready else '●  Wii connectée • stockage non chargé') if self.connected else '○  Hors connexion')
 
     def submit(self, kind, *args):
         if self.busy:
             return
         self.busy = True
+        self.current_job = kind
+        if kind == 'list':
+            self.list_ready = False
+        if kind == 'heartbeat':
+            # Preserve the transfer messages while checking the existing socket.
+            self.set_controls()
+            self.request.emit((kind, args))
+            return
         self.transfer_label.setText({'connect': 'Connexion à la Wii…', 'list': 'Lecture du dossier…',
             'upload': 'Envoi des fichiers…', 'download': 'Récupération des fichiers…',
             'check': 'Recherche de mises à jour…', 'pc_update': 'Téléchargement de la version PC…',
@@ -416,12 +431,18 @@ class GlassWindow(QWidget):
         if self.connected:
             self.worker.client.close()
             self.connected = False
+            self.list_ready = False
+            self.entries = []
             self.table.setRowCount(0)
             self.set_controls()
             return
         self.settings.setValue('host', self.host.text().strip())
         self.settings.setValue('port', self.port.value())
         self.submit('connect', self.host.text().strip(), self.port.value(), self.code.text().strip())
+
+    def check_connection(self):
+        if self.connected and not self.busy:
+            self.submit('heartbeat')
 
     def refresh_files(self):
         if self.connected:
@@ -500,6 +521,9 @@ class GlassWindow(QWidget):
     def completed(self, value):
         kind, result = value
         self.busy = False
+        if kind == 'heartbeat':
+            self.set_controls()
+            return
         self.cancel.hide()
         self.transfer_label.setText('Opération terminée')
         if kind == 'connect':
@@ -510,6 +534,7 @@ class GlassWindow(QWidget):
             self.refresh_files()
             self.pending_auto = True
         elif kind == 'list':
+            self.list_ready = True
             self.entries = result
             self.table.setRowCount(len(result))
             style = self.style()
@@ -519,11 +544,15 @@ class GlassWindow(QWidget):
                 name.setIcon(style.standardIcon(QStyle.StandardPixmap.SP_DirIcon if entry.is_dir else QStyle.StandardPixmap.SP_FileIcon))
                 self.table.setItem(row, 0, name)
                 self.table.setItem(row, 1, QTableWidgetItem('—' if entry.is_dir else size_text(entry.size)))
-                date = datetime.fromtimestamp(entry.modified).strftime('%d/%m/%Y %H:%M') if entry.modified else '—'
+                try:
+                    date = datetime.fromtimestamp(entry.modified).strftime('%d/%m/%Y %H:%M') if entry.modified else '—'
+                except (OSError, ValueError, OverflowError):
+                    date = '—'
                 self.table.setItem(row, 2, QTableWidgetItem(date))
                 self.table.setRowHeight(row, 44)
             self.breadcrumb.setText(self.remote.replace('/sd', 'Carte SD', 1).replace('/usb', 'USB', 1))
-            self.hint.setText(f'{len(result)} élément(s) • Glisse des fichiers ici pour les envoyer.')
+            self.transfer_label.setText(f'{len(result)} élément(s) affiché(s)' if result else 'Dossier vide')
+            self.hint.setText(f'{len(result)} élément(s) • Glisse des fichiers ici pour les envoyer.' if result else 'Ce dossier est vide. Dépose un fichier ici pour l’envoyer.')
             if self.pending_auto:
                 self.pending_auto = False
                 QTimer.singleShot(100, self.run_automatic_updates)
@@ -554,6 +583,11 @@ class GlassWindow(QWidget):
         self.cancel.hide()
         if disconnected:
             self.connected = False
+            self.list_ready = False
+            self.entries = []
+            self.table.setRowCount(0)
+        elif self.current_job == 'list':
+            self.list_ready = False
         self.transfer_label.setText(message)
         self.set_controls()
         # Inline errors keep automatic checks quiet and never block transfers with modal popups.

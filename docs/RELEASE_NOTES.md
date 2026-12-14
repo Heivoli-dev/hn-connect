@@ -1,11 +1,11 @@
-HN Connect 0.1.1 — Heivoli Network
+HN Connect 0.1.2 — Heivoli Network
 
-Correction de la connexion refusée sur Wii : le serveur utilise désormais un tampon d'adresse et une longueur valides, obligatoires avec net_accept de libogc. La version 0.1.0 passait des pointeurs NULL, acceptés sur PC mais refusés par la bibliothèque Wii, ce qui fermait immédiatement le serveur.
+Correction de l'explorateur Wii : les racines SD/USB sont maintenant résolues en chemins absolus (`sd:/` et `usb:/`). Les chemins nus (`sd:` et `usb:`) pouvaient être interprétés relativement au dossier courant par libfat, ce qui produisait une liste vide ou incorrecte. Un test reproduit ce comportement propre à la console.
 
-L'écran distingue maintenant la configuration réseau du démarrage du serveur et affiche l'étape et le code d'erreur en cas d'échec (Socket, Bind, Listen, Accept).
+Le client PC vérifie la connexion toutes les 15 secondes lorsqu'il est inactif. Cela entretient la session et permet de retirer l'indication de connexion si la Wii ferme le serveur. Cette vérification utilise le protocole existant et ne touche aucun fichier.
 
-Des tests de non-régression exécutent les transferts contre un serveur simulant le contrat plus strict de net_accept sur Wii.
+L'interface distingue maintenant le stockage non chargé, le nombre d'éléments affichés et un dossier vide. Les dates invalides ne bloquent plus l'affichage. Des tests graphiques couvrent le listing immédiatement après connexion et la détection d'une console arrêtée.
 
-Pour corriger une Wii restée en version 0.1.0, remplacer manuellement sd:/apps/hn-connect/boot.dol depuis le paquet Wii 0.1.1 : l'ancienne version ne peut pas recevoir de mise à jour tant que son serveur ne fonctionne pas.
+Installer la version Wii dans sd:/apps/hn-connect/. Si la connexion 0.1.1 est utilisable, le client PC peut transmettre le nouveau DOL ; sinon remplacer boot.dol sur la SD depuis le ZIP Wii.
 
-Windows et Wii restent prioritaires ; macOS est reporté. Le protocole local reste non chiffré et la version doit être vérifiée sur console réelle.
+La refonte de la police Wii et le contrôle avec les mouvements de la Wiimote restent prévus pour la prochaine mise à jour d'interface. macOS reste reporté. Le fonctionnement matériel doit être confirmé sur console réelle.

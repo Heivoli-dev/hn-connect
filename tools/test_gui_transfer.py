@@ -35,6 +35,8 @@ with tempfile.TemporaryDirectory() as tmp:
         sock.bind(('127.0.0.1',0))
         port = sock.getsockname()[1]
     server = subprocess.Popen([str(ROOT/'build/hn-simulator'),str(root/'sd'),str(root/'usb'),str(port),'123456'])
+    (root/'sd/apps').mkdir()
+    (root/'sd/README.txt').write_text('Visible immediately after connecting')
     window = GlassWindow()
     window.auto.setChecked(False)
     try:
@@ -45,13 +47,20 @@ with tempfile.TemporaryDirectory() as tmp:
         time.sleep(.05)
         window.connect_wii()
         wait_for(lambda:not window.busy and window.connected,'Connexion GUI impossible')
+        assert window.list_ready
+        assert {e.name for e in window.entries} == {'apps','README.txt'}
+        assert '2 élément(s) affiché(s)' == window.transfer_label.text()
+        window.check_connection()
+        wait_for(lambda:not window.busy,'Heartbeat GUI bloqué')
+        assert window.connected and window.table.rowCount()==2
         payload = root/'été.bin'
         payload.write_bytes(os.urandom(256*1024))
         window.table.files_dropped.emit([payload])
         wait_for(lambda:not window.busy,'Envoi GUI bloqué')
         assert (root/'sd/été.bin').read_bytes() == payload.read_bytes()
-        assert window.table.rowCount() == 1
-        window.table.selectRow(0)
+        assert window.table.rowCount() == 3
+        file_row = next(i for i,e in enumerate(window.entries) if e.name == payload.name)
+        window.table.selectRow(file_row)
         window.submit('download',root/'out',window.remote,window.selected())
         wait_for(lambda:not window.busy,'Récupération GUI bloquée')
         assert (root/'out/été.bin').read_bytes() == payload.read_bytes()
@@ -65,7 +74,12 @@ with tempfile.TemporaryDirectory() as tmp:
         wait_for(lambda:not window.busy,'Suppression GUI bloquée')
         assert not (root/'sd/Renommé').exists()
         window.grab().save(str(ROOT/'build/pc-connected.png'))
-        print('GUI : connexion, dépôt de fichier, aller-retour, création, renommage, suppression OK')
+        server.terminate()
+        server.wait(timeout=5)
+        window.check_connection()
+        wait_for(lambda:not window.busy,'Détection déconnexion GUI bloquée')
+        assert not window.connected and window.table.rowCount()==0
+        print('GUI : liste initiale, heartbeat, transferts, dossiers et déconnexion OK')
     finally:
         window.worker.client.abort()
         wait_for(lambda:not window.busy,'Fermeture GUI bloquée')

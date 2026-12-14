@@ -89,7 +89,7 @@ static int resolve(const char *h,char *out,int mutate){
     char *tail=p+(r?4:3);
     if(strstr(tail,"//"))return -1;
     if(mutate&&(!*tail||!strcmp(tail,"/")))return -1;
-    if(snprintf(out,CAP,"%s%s",roots[r],tail)>=CAP)return -1;
+    if(snprintf(out,CAP,"%s%s",roots[r],*tail?tail:"/")>=CAP)return -1;
     if(snprintf(walk,sizeof walk,"%s",roots[r])>=CAP)return -1;
     char *save=NULL;
     for(char *c=strtok_r(tail,"/",&save);c;c=strtok_r(NULL,"/",&save)){
@@ -115,7 +115,7 @@ static int list_dir(int s,const char *path){
     while(!bad&&(e=readdir(d))){
         if(!strcmp(e->d_name,".")||!strcmp(e->d_name,"..")||strstr(e->d_name,".hn-part"))continue;
         char full[CAP],encoded[1024],row[1200];struct stat st;
-        if(strlen(e->d_name)>255||snprintf(full,sizeof full,"%s/%s",path,e->d_name)>=CAP||stat(full,&st))continue;
+        if(strlen(e->d_name)>255||snprintf(full,sizeof full,"%s%s%s",path,path[strlen(path)-1]=='/'?"":"/",e->d_name)>=CAP||stat(full,&st))continue;
 #ifndef GEKKO
         if(lstat(full,&st)||S_ISLNK(st.st_mode))continue;
 #endif

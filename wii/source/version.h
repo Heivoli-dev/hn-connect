@@ -1,2 +1,2 @@
 #pragma once
-#define HN_VERSION "0.1.1"
+#define HN_VERSION "0.1.2"

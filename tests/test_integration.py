@@ -32,7 +32,11 @@ class ServerTests(unittest.TestCase):
         with socket.socket() as sock:
             sock.bind(('127.0.0.1', 0))
             self.port = sock.getsockname()[1]
-        self.server = subprocess.Popen([os.environ.get('HN_SIMULATOR', str(ROOT/'build/hn-simulator')), str(self.sd), str(self.usb), str(self.port), '123456'])
+        env = os.environ.copy()
+        if self._testMethodName == 'test_volume_root_ignores_fat_current_directory':
+            env['HN_TEST_VOLUME_ROOT'] = str(self.sd)
+            env['HN_TEST_VOLUME_CWD'] = str(self.root/'homebrew-cwd')
+        self.server = subprocess.Popen([os.environ.get('HN_SIMULATOR', str(ROOT/'build/hn-simulator')), str(self.sd), str(self.usb), str(self.port), '123456'], env=env)
         self.client = Client()
         for _ in range(100):
             try:
@@ -48,6 +52,29 @@ class ServerTests(unittest.TestCase):
         self.server.terminate()
         self.server.wait(timeout=5)
         self.temp.cleanup()
+
+    def test_volume_root_ignores_fat_current_directory(self):
+        cwd = self.root/'homebrew-cwd'
+        cwd.mkdir()
+        (cwd/'boot.dol').write_bytes(b'current directory')
+        (self.sd/'root-folder').mkdir()
+        (self.sd/'root-file.txt').write_text('root')
+        self.assertEqual({e.name for e in self.client.list('/sd')}, {'root-folder', 'root-file.txt'})
+        self.assertEqual({e.name for e in self.client.list('/sd/')}, {'root-folder', 'root-file.txt'})
+
+    def test_heartbeat_preserves_session_and_timeout(self):
+        self.client.sock.settimeout(12)
+        self.assertEqual(self.client.heartbeat(), self.client.version)
+        self.assertEqual(self.client.sock.gettimeout(), 12)
+        self.client.mkdir('/sd/alive')
+        self.assertEqual(self.client.list('/sd')[0].name, 'alive')
+
+    def test_heartbeat_detects_closed_console(self):
+        self.server.terminate()
+        self.server.wait(timeout=5)
+        with self.assertRaises((OSError, ConnectionError)):
+            self.client.heartbeat()
+        self.assertIsNone(self.client.sock)
 
     def test_roundtrip_large_unicode_and_empty(self):
         for name, data in [('école 🎮.bin', os.urandom(2*1024*1024+17)), ('empty', b'')]:

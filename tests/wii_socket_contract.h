@@ -13,3 +13,16 @@ static inline int hn_contract_accept(int socket_fd,struct sockaddr *address,sock
     return accept(socket_fd,address,length);
 }
 #define accept hn_contract_accept
+
+/* A bare FAT device path denotes its current directory, unlike device:/.
+   Reproduce that distinction for the targeted volume-root regression test. */
+#include <dirent.h>
+#include <stdlib.h>
+#include <string.h>
+static inline DIR *hn_contract_opendir(const char *path){
+    const char *root=getenv("HN_TEST_VOLUME_ROOT");
+    const char *cwd=getenv("HN_TEST_VOLUME_CWD");
+    if(root&&cwd&&!strcmp(path,root))return opendir(cwd);
+    return opendir(path);
+}
+#define opendir hn_contract_opendir

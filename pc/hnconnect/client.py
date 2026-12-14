@@ -44,13 +44,30 @@ class Client:
         self.sock.settimeout(60)
         try:
             self.command(f'AUTH {code}')
-            info = self.command('INFO').decode('ascii').split()
-            if len(info) != 3 or info[:2] != ['HNCONNECT', '1']:
-                raise ProtocolError('Version du protocole incompatible')
-            self.version = info[2]
+            self.version = self.info()
         except Exception:
             self.close()
             raise
+
+    def info(self) -> str:
+        info = self.command('INFO').decode('ascii').split()
+        if len(info) != 3 or info[:2] != ['HNCONNECT', '1']:
+            raise ProtocolError('Version du protocole incompatible')
+        return info[2]
+
+    def heartbeat(self) -> str:
+        if not self.sock:
+            raise ConnectionError('Connexion fermée')
+        previous = self.sock.gettimeout()
+        try:
+            self.sock.settimeout(5)
+            return self.info()
+        except Exception:
+            self.close()
+            raise
+        finally:
+            if self.sock:
+                self.sock.settimeout(previous)
 
     def close(self):
         if self.sock:
