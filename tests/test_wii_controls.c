@@ -23,7 +23,10 @@ int main(void){
     hn_controls_step(&s,&i);float x=s.x,y=s.y;assert(s.mode==HN_TILT&&s.pointer_visible);
     i.roll=12;i.pitch=22;hn_controls_step(&s,&i);assert(s.x==x&&s.y==y); /* Deadzone. */
     i.roll=35;i.pitch=45;hn_controls_step(&s,&i);assert(s.x>x&&s.y>y);
-    for(int n=0;n<100;n++)hn_controls_step(&s,&i);assert(s.x<=632&&s.y<=470);
+    for(int n=0;n<100;n++){
+        hn_controls_step(&s,&i);
+    }
+    assert(s.x<=632&&s.y<=470);
     i.held=0;hn_controls_step(&s,&i);assert(s.mode==HN_DPAD&&!s.pointer_visible);
     i.held=HN_TILT_KEY;hn_controls_step(&s,&i);x=s.x;hn_controls_step(&s,&i);assert(s.x==x); /* Recalibrate. */
     i.roll=NAN;hn_controls_step(&s,&i);assert(isfinite(s.x)&&isfinite(s.y));
