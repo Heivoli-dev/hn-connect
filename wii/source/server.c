@@ -52,6 +52,7 @@ void hn_pairing_code(char code[7]){
     x^=x>>16;x*=0x7feb352dU;x^=x>>15;x*=0x846ca68bU;x^=x>>16;
     snprintf(code,7,"%06u",(unsigned)(x%1000000));
 }
+int hn_transfer_active(void){return state==2;}
 const char *hn_status(void){switch(state){case 1:return "PC connecte";case 2:return "Transfert en cours";case 3:return "Mise a jour installee - relancez";case -2:return "Demarrage du serveur";case -1:return server_error;default:return "Pret a se connecter";}}
 static int tx(int s,const void *p,size_t n){
     while(n){int k=send(s,p,n,0);if(k<=0)return -1;p=(const char*)p+k;n-=(size_t)k;}return 0;

@@ -10,7 +10,9 @@ pc/hnconnect/
   launcher.py                     Entrée GUI ou processus auxiliaire de mise à jour
 wii/source/
   main.c                          Initialisation vidéo/FAT/réseau, Wiimote et restauration
-  ui.c                            Rendu framebuffer Wii (RGB565 vers YCbCr)
+  ui.c                            Vidéo Wii et conversion RGB565 vers YCbCr par table
+  renderer.c                      Rendu portable, polices lissées et panneaux vitrés
+  controls.c                      Navigation IR, inclinaison, croix et confirmations
   server.c                        Serveur HNCP/1 et installation DOL bornée
   sha256.c                        SHA-256 streaming sans allocation du fichier entier
   version.h                       Version embarquée
@@ -23,7 +25,7 @@ wii/data/icon.png                 Icône Homebrew Channel
 
 Le PC possède un thread Qt dédié aux opérations réseau. Une seule opération est exécutée à la fois et l'UI reste disponible. Les données de transfert sont lues en blocs de 32 Kio ; le serveur n'alloue jamais la taille complète d'un fichier. Le listing est limité à 2 Mio. Une connexion PC est active à la fois.
 
-Sur Wii, le thread principal dessine et lit la Wiimote ; le thread réseau configure l'interface, accepte les connexions et sert les fichiers. Le framebuffer et la police sont générés au build pour éviter une dépendance graphique supplémentaire sur console. L'effet vitré Wii est un rendu artistique, sans flou du bureau : il n'existe pas de bureau derrière un homebrew plein écran.
+Sur Wii, le thread principal dessine et lit la Wiimote ; le thread réseau configure l'interface, accepte les connexions et sert les fichiers. Le décor et les glyphes Nunito sont générés au build à leurs tailles natives, avec couvertures anticrénelées. Le moteur de rendu C et la logique de navigation sont également exécutables sur PC pour les tests et les aperçus. Une table précalculée convertit les pixels vers le framebuffer Wii ; elle évite de recalculer la conversion colorimétrique à chaque image. L'effet vitré Wii est un rendu artistique, sans flou du bureau : il n'existe pas de bureau derrière un homebrew plein écran.
 
 GitHub ne transporte jamais les fichiers de l'utilisateur. Il héberge uniquement le code et les versions du logiciel. Si la vérification Internet échoue, l'erreur est affichée sans empêcher une connexion locale.
 

@@ -6,7 +6,7 @@
 
 ## Applications
 
-- **Wii** : homebrew C avec devkitPPC/libogc/libfat, interface vitrée blanche et bleue, IP/port, code de six chiffres renouvelé toutes les cinq minutes, carte SD et USB FAT, aucun accès NAND.
+- **Wii** : homebrew C avec devkitPPC/libogc/libfat, interface vitrée blanche et bleue, police Nunito lissée, pointeur IR et navigation par inclinaison de la Wiimote, IP/port, code de six chiffres renouvelé toutes les cinq minutes, carte SD et USB FAT, aucun accès NAND.
 - **PC** : Python 3.11+ / PySide6, Windows/macOS/Linux, explorateur SD/USB, envoi/récupération de fichiers, glisser-déposer de fichiers, création/renommage/suppression de dossiers vides, progression et débit, annulation.
 - **Verre** : alpha réel Qt, NSVisualEffectView sur macOS et Acrylic Windows. Sous Linux, la transparence et le flou dépendent du compositeur. Aucun faux flou obtenu par capture du bureau.
 
@@ -28,10 +28,22 @@ Une première installation Wii depuis la SD reste nécessaire. Le réseau Wii do
 L'option **Automatiques**, activée par défaut, vérifie les Releases publiques au lancement du PC et ensuite toutes les heures. Elle peut être désactivée. Les transferts locaux restent utilisables sans Internet.
 
 - **PC installé** : téléchargement HTTPS depuis le dépôt configuré, vérification de la taille et du SHA-256 fourni par GitHub, extraction contrôlée, remplacement par un processus auxiliaire après fermeture du programme, puis relancement. L'ancienne installation est conservée avec le suffixe `.previous`.
-- **Wii connectée** : le PC télécharge le DOL officiel et le transmet à la Wii après authentification. La Wii vérifie à nouveau le SHA-256 et la structure DOL, écrit un fichier temporaire, sauvegarde `boot.dol.bak`, puis installe `boot.dol`. Quitter et relancer : **A** conserve la nouvelle version et supprime la sauvegarde, **B** restaure l'ancienne. Une nouvelle mise à jour est refusée tant que la précédente n'est pas validée.
+- **Wii connectée** : le PC télécharge le DOL officiel et le transmet à la Wii après authentification. La Wii vérifie à nouveau le SHA-256 et la structure DOL, écrit un fichier temporaire, sauvegarde `boot.dol.bak`, puis installe `boot.dol`. Quitter et relancer : choisir **Conserver** pour valider la version, ou **Restaurer** puis confirmer pour revenir à l'ancienne. La croix et **A** fonctionnent aussi ; **B** ouvre la confirmation de restauration sur cet écran. Une nouvelle mise à jour est refusée tant que la précédente n'est pas validée.
 - **Mode source PC** : les mises à jour exécutables sont remplacées par une indication `git pull` ; le client ne modifie pas les sources ou l'environnement Python.
 
 La Wii ne contacte pas GitHub directement : le PC joue le relais HTTPS, sans ajout de service externe. Aucun jeton GitHub n'est embarqué. Une release doit contenir tous les paquets et leur digest GitHub pour être distribuée automatiquement.
+
+
+## Interface Wii et Wiimote
+
+La version 0.2.0 utilise la police libre Nunito, rendue avec anticrénelage aux tailles natives de l’interface. Les grands chiffres et titres ne sont plus agrandis depuis un petit bitmap. La définition physique de sortie de la Wii reste de 480 lignes.
+
+- **Avec une barre de capteurs** : pointer l’écran déplace le curseur ; **A** clique sur le bouton survolé.
+- **Sans barre de capteurs** : maintenir **1** et incliner la Wiimote déplace le curseur ; relâcher **1** puis le maintenir de nouveau recale la position neutre. **A** sélectionne. Aucun MotionPlus n’est nécessaire.
+- **Croix directionnelle** : sélectionner les boutons, puis **A** pour les activer.
+- **B** : revenir à l’accueil ; **HOME** : quitter. Une confirmation protège les boutons Quitter et Restaurer. Un transfert en cours bloque la sortie par le menu/HOME.
+
+Les pages **Connexion** et **Manette** expliquent les commandes sur la console. Le survol est animé et les clics produisent une courte vibration. Le rendu et les mouvements sont calculés à chaque cycle d’affichage, avec une cible de 30 Hz (25 Hz en PAL 50 Hz) ; les performances doivent être confirmées sur console réelle.
 
 ## Développer et compiler
 

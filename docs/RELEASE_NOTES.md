@@ -1,11 +1,14 @@
-HN Connect 0.1.2 — Heivoli Network
+HN Connect 0.2.0 — Heivoli Network
 
-Correction de l'explorateur Wii : les racines SD/USB sont maintenant résolues en chemins absolus (`sd:/` et `usb:/`). Les chemins nus (`sd:` et `usb:`) pouvaient être interprétés relativement au dossier courant par libfat, ce qui produisait une liste vide ou incorrecte. Un test reproduit ce comportement propre à la console.
+Améliorations de l’interface Wii demandées :
 
-Le client PC vérifie la connexion toutes les 15 secondes lorsqu'il est inactif. Cela entretient la session et permet de retirer l'indication de connexion si la Wii ferme le serveur. Cette vérification utilise le protocole existant et ne touche aucun fichier.
+- Police Nunito lissée à chaque taille native, avec accents français. Suppression de l’ancienne police bitmap agrandie sans interpolation.
+- Pointeur infrarouge de la Wiimote avec survol animé et sélection avec A. Une barre de capteurs est nécessaire à ce mode.
+- Navigation par mouvements sans barre : maintenir 1 et incliner la Wiimote. La position neutre est recalibrée à chaque nouvelle pression sur 1. Aucun MotionPlus n’est nécessaire.
+- Navigation par croix directionnelle, A pour sélectionner, B pour revenir et HOME pour quitter.
+- Pages Connexion et Manette, courte vibration à la sélection, confirmation avant sortie ou restauration d’une ancienne version.
+- Rendu continu avec une cible de 30 Hz, conversion vidéo optimisée et tests de la logique de navigation. Aperçus générés par le même moteur C que l’application Wii.
 
-L'interface distingue maintenant le stockage non chargé, le nombre d'éléments affichés et un dossier vide. Les dates invalides ne bloquent plus l'affichage. Des tests graphiques couvrent le listing immédiatement après connexion et la détection d'une console arrêtée.
+Après mise à jour automatique, quitter et relancer HN Connect sur Wii, puis sélectionner Conserver. Restaurer ouvre une confirmation avant de remplacer le programme sur la SD.
 
-Installer la version Wii dans sd:/apps/hn-connect/. Si la connexion 0.1.1 est utilisable, le client PC peut transmettre le nouveau DOL ; sinon remplacer boot.dol sur la SD depuis le ZIP Wii.
-
-La refonte de la police Wii et le contrôle avec les mouvements de la Wiimote restent prévus pour la prochaine mise à jour d'interface. macOS reste reporté. Le fonctionnement matériel doit être confirmé sur console réelle.
+Les transferts SD/USB et les correctifs réseau de la 0.1.2 sont conservés. macOS reste reporté. Les gestes et les performances doivent encore être confirmés sur une vraie Wii : les tests logiciels ne remplacent pas cette validation matérielle.
