@@ -1,10 +1,12 @@
 """Exercise the frozen Mac application's actual imports, window and native backdrop."""
 import json
+import os
 from pathlib import Path
 import tempfile
 
 
 def verify(report: Path) -> int:
+    report.write_text(json.dumps({'pid': os.getpid(), 'state': 'starting'}), encoding='utf-8')
     from PySide6.QtCore import QSettings, QTimer
     from PySide6.QtWidgets import QApplication
     from . import __version__

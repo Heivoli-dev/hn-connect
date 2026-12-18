@@ -6,6 +6,7 @@ import platform
 import plistlib
 import json
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -54,8 +55,20 @@ if sys.platform == 'darwin':
         check_env = os.environ.copy()
         check_env['QT_QPA_PLATFORM'] = 'cocoa'
         check_env['PYINSTALLER_RESET_ENVIRONMENT'] = '1'
-        subprocess.run([str(product/'Contents/MacOS'/name), '--verify-installation', str(report)],
-                       env=check_env, check=True, timeout=120)
+        # Launch Services gives the app the same Cocoa lifecycle as a Finder launch.
+        try:
+            subprocess.run(['open', '-n', '-W', str(product), '--args',
+                            '--verify-installation', str(report)],
+                           env=check_env, check=True, timeout=120)
+        except subprocess.TimeoutExpired:
+            if report.exists():
+                pid = json.loads(report.read_text(encoding='utf-8')).get('pid')
+                if isinstance(pid, int) and pid > 1:
+                    try:
+                        os.kill(pid, signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
+            raise
         result = json.loads(report.read_text(encoding='utf-8'))
         if result != {'version': __version__, 'native_glass': True}:
             raise RuntimeError(f'Application macOS invalide : {result}')
