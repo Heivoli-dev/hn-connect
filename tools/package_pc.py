@@ -1,11 +1,14 @@
 """Build a portable one-file application, then a reproducible update ZIP."""
 from pathlib import Path
+import argparse
 import os
 import platform
 import plistlib
+import json
 import shutil
 import subprocess
 import sys
+import tempfile
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -13,18 +16,23 @@ sys.path.insert(0, str(ROOT/'pc'))
 from hnconnect.updates import platform_key
 from hnconnect import __version__
 
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--output', type=Path, default=ROOT/'dist')
+output = parser.parse_args().output.resolve()
+output.mkdir(parents=True, exist_ok=True)
+
 name = 'HN Connect'
 command = [sys.executable, '-m', 'PyInstaller', '--noconfirm', '--clean', '--onefile',
            '--windowed', '--name', name, '--icon', str(ROOT/'assets/logo.png'), '--paths', str(ROOT/'pc'),
            '--add-data', str(ROOT/'pc/hnconnect/assets') + os.pathsep + 'hnconnect/assets', '--exclude-module', 'PySide6.QtWebEngineCore',
-           '--exclude-module', 'PySide6.QtPdf', '--distpath', str(ROOT/'dist'),
+           '--exclude-module', 'PySide6.QtPdf', '--distpath', str(output),
            '--workpath', str(ROOT/'build/pyinstaller'), '--specpath', str(ROOT/'build'),
            '--osx-bundle-identifier', 'network.heivoli.hnconnect', str(ROOT/'pc/run.py')]
 env = os.environ.copy()
 env['PYINSTALLER_CONFIG_DIR'] = str(ROOT/'build/pyinstaller-cache')
 subprocess.run(command, cwd=ROOT, check=True, env=env)
 if sys.platform == 'darwin':
-    product = ROOT/'dist'/f'{name}.app'
+    product = output/f'{name}.app'
     plist = product/'Contents/Info.plist'
     metadata = plistlib.loads(plist.read_bytes())
     metadata.update({
@@ -40,9 +48,20 @@ if sys.platform == 'darwin':
     subprocess.run(['xattr', '-cr', str(product)], check=True)
     subprocess.run(['codesign', '--force', '--deep', '--sign', '-', str(product)], check=True)
     subprocess.run(['codesign', '--verify', '--deep', '--strict', str(product)], check=True)
+    with tempfile.TemporaryDirectory(prefix='hn-connect-check-') as temporary:
+        report = Path(temporary)/'report.json'
+        check_env = os.environ.copy()
+        check_env['QT_QPA_PLATFORM'] = 'cocoa'
+        check_env['PYINSTALLER_RESET_ENVIRONMENT'] = '1'
+        subprocess.run([str(product/'Contents/MacOS'/name), '--verify-installation', str(report)],
+                       env=check_env, check=True, timeout=120)
+        result = json.loads(report.read_text(encoding='utf-8'))
+        if result != {'version': __version__, 'native_glass': True}:
+            raise RuntimeError(f'Application macOS invalide : {result}')
+        print('Application macOS autonome : lancement, rendu et flou natif OK')
 else:
-    product = ROOT/'dist'/(name + ('.exe' if os.name == 'nt' else ''))
-archive = ROOT/'dist'/f'hn-connect-{platform_key()}.zip'
+    product = output/(name + ('.exe' if os.name == 'nt' else ''))
+archive = output/f'hn-connect-{platform_key()}.zip'
 with zipfile.ZipFile(archive, 'w', compression=zipfile.ZIP_DEFLATED) as bundle:
     paths = sorted(product.rglob('*')) if product.is_dir() else [product]
     for path in paths:

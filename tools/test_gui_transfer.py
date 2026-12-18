@@ -13,7 +13,7 @@ native_macos = sys.platform == 'darwin' and '--native-macos' in sys.argv
 os.environ['QT_QPA_PLATFORM'] = 'cocoa' if native_macos else 'offscreen'
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'pc'))
-from PySide6.QtCore import QSettings
+from PySide6.QtCore import QSettings, QEventLoop, QTimer
 from PySide6.QtWidgets import QApplication
 from hnconnect.app import GlassWindow
 print('GUI : initialisation Qt', flush=True)
@@ -22,13 +22,22 @@ app = QApplication([])
 
 def wait_for(predicate, message):
     print('GUI : ' + message, flush=True)
-    start = time.monotonic()
-    while time.monotonic() - start < 10:
-        app.processEvents()
-        if predicate():
-            return
-        time.sleep(.01)
-    raise AssertionError(message)
+    if predicate():
+        return
+    # Cocoa needs a real Qt event loop, including on Intel hosted runners.
+    loop = QEventLoop()
+    poll = QTimer()
+    poll.setInterval(10)
+    poll.timeout.connect(lambda: loop.quit() if predicate() else None)
+    deadline = QTimer()
+    deadline.setSingleShot(True)
+    deadline.timeout.connect(loop.quit)
+    poll.start()
+    deadline.start(10000)
+    loop.exec()
+    poll.stop()
+    deadline.stop()
+    assert predicate(), message
 
 
 with tempfile.TemporaryDirectory() as tmp:
