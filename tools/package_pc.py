@@ -43,6 +43,9 @@ if sys.platform == 'darwin':
         'NSLocalNetworkUsageDescription': 'HN Connect utilise le réseau local pour transférer des fichiers avec votre Wii.',
         'LSApplicationCategoryType': 'public.app-category.utilities',
         'LSMinimumSystemVersion': '13.0',
+        # Qt recommends this for Tahoe native-control rendering issues.
+        # Our NSVisualEffectView backdrop remains enabled.
+        'UIDesignRequiresCompatibility': True,
     })
     plist.write_bytes(plistlib.dumps(metadata))
     # One-file .app has no framework symlinks. Ad-hoc signing preserves integrity;
