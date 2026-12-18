@@ -6,6 +6,9 @@ import subprocess
 import sys
 import tempfile
 import time
+import faulthandler
+faulthandler.enable()
+faulthandler.dump_traceback_later(30, repeat=True)
 native_macos = sys.platform == 'darwin' and '--native-macos' in sys.argv
 os.environ['QT_QPA_PLATFORM'] = 'cocoa' if native_macos else 'offscreen'
 ROOT = Path(__file__).resolve().parents[1]
@@ -13,10 +16,12 @@ sys.path.insert(0,str(ROOT/'pc'))
 from PySide6.QtCore import QSettings
 from PySide6.QtWidgets import QApplication
 from hnconnect.app import GlassWindow
+print('GUI : initialisation Qt', flush=True)
 app = QApplication([])
 
 
 def wait_for(predicate, message):
+    print('GUI : ' + message, flush=True)
     start = time.monotonic()
     while time.monotonic() - start < 10:
         app.processEvents()
@@ -38,9 +43,11 @@ with tempfile.TemporaryDirectory() as tmp:
     server = subprocess.Popen([str(ROOT/'build/hn-simulator'),str(root/'sd'),str(root/'usb'),str(port),'123456'])
     (root/'sd/apps').mkdir()
     (root/'sd/README.txt').write_text('Visible immediately after connecting')
+    print('GUI : construction de la fenêtre', flush=True)
     window = GlassWindow()
     window.auto.setChecked(False)
     try:
+        print('GUI : affichage de la fenêtre', flush=True)
         window.show()
         if native_macos:
             wait_for(lambda: hasattr(window, '_native_glass'), 'Flou natif macOS indisponible')
