@@ -10,7 +10,7 @@
 - **PC** : Python 3.11+ / PySide6, Windows/macOS/Linux, explorateur SD/USB, envoi/récupération de fichiers, glisser-déposer de fichiers, création/renommage/suppression de dossiers vides, progression et débit, annulation.
 - **Verre** : alpha réel Qt, NSVisualEffectView sur macOS et Acrylic Windows. Sous Linux, la transparence et le flou dépendent du compositeur. Aucun faux flou obtenu par capture du bureau.
 
-Les dossiers se parcourent par double-clic. La sélection multiple est disponible. La copie récursive de dossiers, la reprise des transferts et l'écrasement de fichiers existants ne sont pas inclus ; les fichiers existants sont conservés.
+Les dossiers se parcourent par double-clic. La sélection multiple est disponible. La copie récursive de dossiers, la reprise des transferts et l'écrasement de fichiers existants ne sont pas inclus ; les fichiers existants sont conservés. La version Mac requiert macOS 13 ou plus récent et utilise Qt 6.10.2, compatible avec macOS 26.
 
 ## Installer une version publiée
 

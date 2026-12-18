@@ -2,7 +2,7 @@ HN Connect 0.2.1 — Heivoli Network
 
 Première version macOS publiée :
 
-- Applications natives pour Mac Apple Silicon (arm64, M1 ou plus récent) et Mac Intel (x64), sans installation de Python.
+- Applications natives pour Mac Apple Silicon (arm64, M1 ou plus récent) et Mac Intel (x64), sans installation de Python, sur macOS 13 ou plus récent. La version Mac utilise Qt 6.10.2 pour la compatibilité avec macOS 26.
 - Transparence et flou d’arrière-plan natifs macOS avec NSVisualEffectView.
 - Explorateur SD/USB, glisser-déposer, envoi et récupération de fichiers, gestion des dossiers, progression et vitesse des transferts.
 - Mises à jour depuis les Releases GitHub, avec vérification SHA-256 et conservation de l’ancienne application.
