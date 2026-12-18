@@ -17,7 +17,7 @@ Les dossiers se parcourent par double-clic. La sélection multiple est disponibl
 Télécharger le paquet de sa plateforme depuis [Releases](https://github.com/Heivoli-dev/hn-connect/releases).
 
 1. Wii : extraire `hn-connect-wii.zip` à la racine d'une SD FAT32. Le chemin doit être `sd:/apps/hn-connect/boot.dol`. Lancer depuis Homebrew Channel. Aucun WAD ou accès NAND n'est nécessaire.
-2. PC : extraire le ZIP puis lancer **HN Connect**. Sur macOS, placer l'application dans un dossier accessible en écriture pour les mises à jour. Les paquets ne sont pas encore signés par un certificat éditeur ni notarisés Apple.
+2. PC : extraire le ZIP puis lancer **HN Connect**. Sur macOS, choisir `macos-arm64` pour un Mac Apple Silicon (M1 ou plus récent), ou `macos-x64` pour un Mac Intel. Glisser **HN Connect.app** dans `~/Applications` (ou un autre dossier accessible en écriture) pour les mises à jour. Les paquets ne sont pas encore signés par un certificat éditeur ni notarisés Apple.
 3. Connecter le PC et la Wii au même réseau local. Saisir l'IP affichée, le port **35021** et le code temporaire Wii.
 4. Utiliser les boutons ou déposer des fichiers dans l'explorateur.
 
@@ -54,7 +54,7 @@ python3 -m venv .venv
 # macOS/Linux
 . .venv/bin/activate
 # Windows : .venv\Scripts\activate
-python -m pip install ./pc pyinstaller pillow
+python -m pip install ./pc pyinstaller==6.22.3 pillow
 python -m hnconnect
 python tools/package_pc.py
 ```
@@ -74,7 +74,7 @@ make wii
 
 Résultat : `wii/boot.dol`. Copier `boot.dol`, `wii/meta.xml` et `wii/data/icon.png` dans `sd:/apps/hn-connect/`.
 
-La CI utilise l'image officielle `devkitpro/devkitppc` et compile Windows x64 et Linux x64. macOS est reporté : sa compilation reste optionnelle via `include_macos` au lancement manuel du workflow.
+La CI utilise l'image officielle `devkitpro/devkitppc` et compile Windows x64, Linux x64 et macOS en deux versions natives : Apple Silicon arm64 et Intel x64. Chaque build macOS vérifie le flou natif, les transferts via le simulateur Wii et la signature ad hoc de l'application. PyInstaller est fixé à la version 6.22.3 pour conserver le mode autonome utilisé par l'auxiliaire de mise à jour.
 
 ### Serveur de simulation et tests
 
@@ -91,7 +91,7 @@ Le simulateur exécute le même serveur C que la Wii sur deux dossiers locaux. L
 1. Mettre la même version stable `X.Y.Z` dans `pc/hnconnect/__init__.py`, `pc/pyproject.toml`, `wii/source/version.h` et `wii/meta.xml`.
 2. Mettre à jour `docs/RELEASE_NOTES.md`, valider et pousser les changements.
 3. Pousser un tag `vX.Y.Z`, ou publier une Release de ce nom dans GitHub.
-4. Le workflow compile Windows, Linux et Wii, teste puis joint les paquets et `SHA256SUMS`. macOS ne bloque pas la publication et peut être ajouté ultérieurement. La publication depuis un tag reste en brouillon jusqu'à la réussite de tous les builds. GitHub fournit le digest de chaque asset via son API.
+4. Le workflow compile Windows, Linux, macOS Apple Silicon et Intel, et Wii, teste puis joint les paquets et `SHA256SUMS`. Toutes les plateformes doivent réussir avant publication. La publication depuis un tag reste en brouillon jusqu'à la réussite de tous les builds. GitHub fournit le digest de chaque asset via son API.
 
 ## Architecture et limites
 

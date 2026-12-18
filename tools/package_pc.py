@@ -2,6 +2,7 @@
 from pathlib import Path
 import os
 import platform
+import plistlib
 import shutil
 import subprocess
 import sys
@@ -24,10 +25,21 @@ env['PYINSTALLER_CONFIG_DIR'] = str(ROOT/'build/pyinstaller-cache')
 subprocess.run(command, cwd=ROOT, check=True, env=env)
 if sys.platform == 'darwin':
     product = ROOT/'dist'/f'{name}.app'
+    plist = product/'Contents/Info.plist'
+    metadata = plistlib.loads(plist.read_bytes())
+    metadata.update({
+        'CFBundleShortVersionString': __version__,
+        'CFBundleVersion': __version__,
+        'NSHumanReadableCopyright': 'Heivoli Network',
+        'NSLocalNetworkUsageDescription': 'HN Connect utilise le réseau local pour transférer des fichiers avec votre Wii.',
+        'LSApplicationCategoryType': 'public.app-category.utilities',
+    })
+    plist.write_bytes(plistlib.dumps(metadata))
     # One-file .app has no framework symlinks. Ad-hoc signing preserves integrity;
     # distribution notarization requires the publisher's Apple credentials.
     subprocess.run(['xattr', '-cr', str(product)], check=True)
     subprocess.run(['codesign', '--force', '--deep', '--sign', '-', str(product)], check=True)
+    subprocess.run(['codesign', '--verify', '--deep', '--strict', str(product)], check=True)
 else:
     product = ROOT/'dist'/(name + ('.exe' if os.name == 'nt' else ''))
 archive = ROOT/'dist'/f'hn-connect-{platform_key()}.zip'

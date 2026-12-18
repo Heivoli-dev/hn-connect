@@ -6,7 +6,8 @@ import subprocess
 import sys
 import tempfile
 import time
-os.environ['QT_QPA_PLATFORM'] = 'offscreen'
+native_macos = sys.platform == 'darwin' and '--native-macos' in sys.argv
+os.environ['QT_QPA_PLATFORM'] = 'cocoa' if native_macos else 'offscreen'
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'pc'))
 from PySide6.QtCore import QSettings
@@ -41,6 +42,10 @@ with tempfile.TemporaryDirectory() as tmp:
     window.auto.setChecked(False)
     try:
         window.show()
+        if native_macos:
+            wait_for(lambda: hasattr(window, '_native_glass'), 'Flou natif macOS indisponible')
+            assert window.glass_label.text() == 'Verre natif macOS'
+            assert not window._native_glass.window().isOpaque()
         window.host.setText('127.0.0.1')
         window.port.setValue(port)
         window.code.setText('123456')

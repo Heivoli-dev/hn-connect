@@ -1,14 +1,13 @@
-HN Connect 0.2.0 — Heivoli Network
+HN Connect 0.2.1 — Heivoli Network
 
-Améliorations de l’interface Wii demandées :
+Première version macOS publiée :
 
-- Police Nunito lissée à chaque taille native, avec accents français. Suppression de l’ancienne police bitmap agrandie sans interpolation.
-- Pointeur infrarouge de la Wiimote avec survol animé et sélection avec A. Une barre de capteurs est nécessaire à ce mode.
-- Navigation par mouvements sans barre : maintenir 1 et incliner la Wiimote. La position neutre est recalibrée à chaque nouvelle pression sur 1. Aucun MotionPlus n’est nécessaire.
-- Navigation par croix directionnelle, A pour sélectionner, B pour revenir et HOME pour quitter.
-- Pages Connexion et Manette, courte vibration à la sélection, confirmation avant sortie ou restauration d’une ancienne version.
-- Rendu continu avec une cible de 30 Hz, conversion vidéo optimisée et tests de la logique de navigation. Aperçus générés par le même moteur C que l’application Wii.
+- Applications natives pour Mac Apple Silicon (arm64, M1 ou plus récent) et Mac Intel (x64), sans installation de Python.
+- Transparence et flou d’arrière-plan natifs macOS avec NSVisualEffectView.
+- Explorateur SD/USB, glisser-déposer, envoi et récupération de fichiers, gestion des dossiers, progression et vitesse des transferts.
+- Mises à jour depuis les Releases GitHub, avec vérification SHA-256 et conservation de l’ancienne application.
+- Tests du flou natif et des transferts exécutés sur les deux architectures macOS avant publication. Contrôle de la signature ad hoc des applications.
 
-Après mise à jour automatique, quitter et relancer HN Connect sur Wii, puis sélectionner Conserver. Restaurer ouvre une confirmation avant de remplacer le programme sur la SD.
+Installation macOS : télécharger le ZIP correspondant à son processeur, l’extraire puis déplacer HN Connect.app dans ~/Applications ou un autre dossier accessible en écriture. L’application n’est pas signée avec un certificat Developer ID ni notarisée Apple ; macOS peut demander une autorisation d’ouverture dans Réglages Système > Confidentialité et sécurité.
 
-Les transferts SD/USB et les correctifs réseau de la 0.1.2 sont conservés. macOS reste reporté. Les gestes et les performances doivent encore être confirmés sur une vraie Wii : les tests logiciels ne remplacent pas cette validation matérielle.
+Les paquets Windows, Linux et Wii sont également fournis en 0.2.1. La Wii conserve la main blanche avec contour bleu et repère 1, le texte lissé, le pointeur IR et le mode 1 + inclinaison de la 0.2.0. La validation des gestes sur une vraie Wii reste à effectuer.
