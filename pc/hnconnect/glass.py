@@ -8,17 +8,28 @@ def enable_backdrop(widget) -> str:
             import objc
             from AppKit import (NSVisualEffectView, NSVisualEffectMaterialUnderWindowBackground,
                                 NSVisualEffectBlendingModeBehindWindow, NSVisualEffectStateActive,
-                                NSColor)
+                                NSColor, NSWindowBelow)
+            if getattr(widget, '_native_glass', None) is not None:
+                return 'Verre natif macOS'
             view = objc.objc_object(c_void_p=int(widget.winId()))
             window = view.window()
+            content = window.contentView()
+            parent = content.superview()
+            if parent is None:
+                return 'Transparence seule (conteneur natif indisponible)'
             window.setOpaque_(False)
             window.setBackgroundColor_(NSColor.clearColor())
-            effect = NSVisualEffectView.alloc().initWithFrame_(view.bounds())
+            effect = NSVisualEffectView.alloc().initWithFrame_(content.frame())
             effect.setMaterial_(NSVisualEffectMaterialUnderWindowBackground)
             effect.setBlendingMode_(NSVisualEffectBlendingModeBehindWindow)
             effect.setState_(NSVisualEffectStateActive)
             effect.setAutoresizingMask_(18)  # NSViewWidthSizable | NSViewHeightSizable
-            view.addSubview_positioned_relativeTo_(effect, -1, None)
+            effect.setWantsLayer_(True)
+            effect.layer().setCornerRadius_(24)
+            effect.layer().setMasksToBounds_(True)
+            # A subview of Qt's content view covers Qt's painted controls, even
+            # when placed below its other subviews. Use a sibling BELOW Qt.
+            parent.addSubview_positioned_relativeTo_(effect, NSWindowBelow, content)
             widget._native_glass = effect
             return 'Verre natif macOS'
         except (ImportError, AttributeError, ValueError, RuntimeError) as error:

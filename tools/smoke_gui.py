@@ -11,9 +11,8 @@ from PySide6.QtWidgets import QApplication
 from hnconnect.app import GlassWindow
 app = QApplication([])
 with tempfile.TemporaryDirectory() as tmp:
-    QSettings.setDefaultFormat(QSettings.Format.IniFormat)
-    QSettings.setPath(QSettings.Format.IniFormat, QSettings.Scope.UserScope, tmp)
-    window = GlassWindow()
+    preferences = QSettings(str(Path(tmp)/'preferences.ini'), QSettings.Format.IniFormat)
+    window = GlassWindow(settings=preferences)
     window.auto.setChecked(False)
     window.show()
     assert window.table.columnCount() == 3

@@ -14,9 +14,8 @@ def verify(report: Path) -> int:
 
     app = QApplication([])
     with tempfile.TemporaryDirectory() as settings:
-        QSettings.setDefaultFormat(QSettings.Format.IniFormat)
-        QSettings.setPath(QSettings.Format.IniFormat, QSettings.Scope.UserScope, settings)
-        window = GlassWindow()
+        preferences = QSettings(str(Path(settings)/'preferences.ini'), QSettings.Format.IniFormat)
+        window = GlassWindow(settings=preferences)
         window.auto.setChecked(False)
 
         def finish():
@@ -24,6 +23,11 @@ def verify(report: Path) -> int:
                 assert QApplication.platformName() == 'cocoa', 'Plugin Cocoa indisponible'
                 assert hasattr(window, '_native_glass'), window.glass_label.text()
                 assert not window._native_glass.window().isOpaque(), 'Fenêtre opaque'
+                backdrop = window._native_glass
+                content = backdrop.window().contentView()
+                assert backdrop.superview() == content.superview(), 'Le flou recouvre le contenu Qt'
+                siblings = list(content.superview().subviews())
+                assert siblings.index(backdrop) < siblings.index(content), 'Le flou est devant l’interface'
                 assert window.table.columnCount() == 3
                 assert not window.grab().isNull(), 'Rendu de fenêtre vide'
                 report.write_text(json.dumps({'version': __version__, 'native_glass': True}), encoding='utf-8')

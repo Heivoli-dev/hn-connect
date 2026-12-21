@@ -1,15 +1,9 @@
-HN Connect 0.2.1 — Heivoli Network
+HN Connect 0.2.2 — Heivoli Network
 
-Première version macOS publiée :
+Correction de la fenêtre vide sous macOS : le panneau de flou natif était ajouté comme enfant de la vue Qt et pouvait masquer tous les contrôles. Il est maintenant placé dans une vue sœur, derrière le contenu Qt. La transparence et le flou natif sont conservés, avec des coins arrondis.
 
-- Applications natives pour Mac Apple Silicon (arm64, M1 ou plus récent) et Mac Intel (x64), sans installation de Python, sur macOS 13 ou plus récent. La version Mac utilise Qt 6.10.2 pour la compatibilité avec macOS 26.
-- Transparence et flou d’arrière-plan natifs macOS avec NSVisualEffectView.
-- Explorateur SD/USB, glisser-déposer, envoi et récupération de fichiers, gestion des dossiers, progression et vitesse des transferts.
-- Mises à jour depuis les Releases GitHub, avec vérification SHA-256 et conservation de l’ancienne application.
-- Tests du flou natif et des transferts exécutés sur les deux architectures macOS avant publication. Contrôle de la signature ad hoc des applications.
+Le contrôle de l’application Mac compilée vérifie désormais l’ordre des vues natives : le panneau de flou doit être derrière l’interface et ne doit pas recouvrir son contenu. Le rendu réel a aussi été vérifié visuellement sur un Mac Apple Silicon sous macOS 26, avec les boutons et l’explorateur visibles.
 
-Validation graphique automatisée : macOS 15 sur Apple Silicon et Intel. Le lancement, le rendu et le flou natif ont aussi été vérifiés localement sur un Mac Apple Silicon sous macOS 26. Le rendu natif sous macOS 26 sur Intel reste à confirmer.
+Les tests utilisent leurs propres fichiers de préférences, sans modifier l’adresse de connexion ou les options enregistrées par l’utilisateur.
 
-Installation macOS : télécharger le ZIP correspondant à son processeur, l’extraire puis déplacer HN Connect.app dans ~/Applications ou un autre dossier accessible en écriture. L’application n’est pas signée avec un certificat Developer ID ni notarisée Apple ; macOS peut demander une autorisation d’ouverture dans Réglages Système > Confidentialité et sécurité.
-
-Les paquets Windows, Linux et Wii sont également fournis en 0.2.1. La Wii conserve la main blanche avec contour bleu et repère 1, le texte lissé, le pointeur IR et le mode 1 + inclinaison de la 0.2.0. La validation des gestes sur une vraie Wii reste à effectuer.
+Télécharger le ZIP correspondant à son Mac, quitter l’ancienne version puis la remplacer par HN Connect.app extraite du nouveau ZIP. macOS 13 minimum ; l’application reste signée ad hoc et non notarisée par Apple. Les paquets Windows, Linux et Wii portent la même version pour le mécanisme de mise à jour commun.

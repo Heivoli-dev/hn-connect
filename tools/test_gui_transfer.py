@@ -45,8 +45,7 @@ def exercise():
         root = Path(tmp)
         for name in ('sd','usb','out','settings'):
             (root/name).mkdir()
-        QSettings.setDefaultFormat(QSettings.Format.IniFormat)
-        QSettings.setPath(QSettings.Format.IniFormat,QSettings.Scope.UserScope,str(root/'settings'))
+        preferences = QSettings(str(root/'settings/preferences.ini'), QSettings.Format.IniFormat)
         with socket.socket() as sock:
             sock.bind(('127.0.0.1',0))
             port = sock.getsockname()[1]
@@ -54,7 +53,7 @@ def exercise():
         (root/'sd/apps').mkdir()
         (root/'sd/README.txt').write_text('Visible immediately after connecting')
         print('GUI : construction de la fenêtre', flush=True)
-        window = GlassWindow()
+        window = GlassWindow(settings=preferences)
         window.auto.setChecked(False)
         try:
             print('GUI : affichage de la fenêtre', flush=True)

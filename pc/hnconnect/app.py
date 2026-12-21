@@ -137,7 +137,7 @@ class FileTable(QTableWidget):
 class GlassWindow(QWidget):
     request = Signal(object)
 
-    def __init__(self):
+    def __init__(self, settings: QSettings | None = None):
         super().__init__()
         self.setWindowTitle('HN Connect — Heivoli Network')
         self.resize(1060, 740)
@@ -145,7 +145,7 @@ class GlassWindow(QWidget):
         self.setWindowFlags(Qt.WindowType.Window | Qt.WindowType.FramelessWindowHint)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         self.setAcceptDrops(True)
-        self.settings = QSettings('Heivoli Network', 'HN Connect')
+        self.settings = settings if settings is not None else QSettings('Heivoli Network', 'HN Connect')
         self.remote = '/sd'
         self.entries: list[Entry] = []
         self.connected = False
